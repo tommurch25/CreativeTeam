@@ -632,6 +632,7 @@ window.initBriefingForm = function (CFG, ROOT) {
           where: function () { return (ms ? ms.name : id) + ' \u00b7 Version ' + (arr.indexOf(uid) + 1); },
           no: function () { return arr.indexOf(uid) + 1; },
           untick: function () { var k = arr.indexOf(uid); if (k >= 0) arr[k] = ''; delete dupInfo[uid]; rf(); },
+          aware: function () { var k = arr.indexOf(uid); return (k >= 0 && m.va && m.va[k]) ? m.va[k].slice() : []; },
           refresh: rf
         };
       });
@@ -1008,7 +1009,8 @@ window.initBriefingForm = function (CFG, ROOT) {
       host.appendChild(d); return d;
     }
     function awarePick(host, i) {
-      var ids = state.awareness.slice();
+      var par = st.vsrc && st.vsrc[i] ? dupOf(st.vsrc[i]) : null, pa = par && par.lp && par.aware ? par.aware() : [];
+      var ids = pa.length ? pa.slice(0, 1) : state.awareness.slice();
       if (!ids.length) { st.va[i] = []; return; }
       st.va[i] = (st.va[i] || []).filter(function (n) { return ids.indexOf(n) !== -1; });
       if (ids.length === 1) st.va[i] = [ids[0]];
@@ -1021,11 +1023,11 @@ window.initBriefingForm = function (CFG, ROOT) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (locked ? ' locked' : ''); b.textContent = n;
         b.setAttribute('aria-pressed', st.va[i][0] === n ? 'true' : 'false');
         if (locked) b.setAttribute('aria-disabled', 'true');
-        else b.onclick = function () { st.va[i] = [n]; Array.prototype.forEach.call(row.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); }); paint(); };
+        else b.onclick = function () { st.va[i] = [n]; Array.prototype.forEach.call(row.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); }); paint(); if (st.vlp && st.vlp[i]) { var lpa = sectionApi['product:landing-page']; if (lpa) lpa.refresh(); } };
         row.appendChild(b);
       });
       var hn = document.createElement('p'); hn.className = 'hint'; hn.style.margin = 'var(--s2) 0 0';
-      hn.textContent = locked ? 'Only one awareness level was chosen above, so it is attached to every version.' : 'Choose one level for this version. Use another version to test another level.';
+      hn.textContent = pa.length ? 'This landing page follows the awareness level of the version it supports.' : locked ? 'Only one awareness level was chosen above, so it is attached to every version.' : 'Choose one level for this version. Use another version to test another level.';
       d.appendChild(hn); host.appendChild(d); return d;
     }
     // Motion only: one video type per version. It is the first question; nothing else in the version shows until it is chosen.
@@ -1256,6 +1258,23 @@ window.initBriefingForm = function (CFG, ROOT) {
     }
     var VKEYS = ['vt', 'ct', 'mt', 'vu', 'vi', 'vp', 'vch', 'vb', 'vm', 'vba', 'vma', 'vn', 'va', 'vs', 'vsd', 'vty', 'vit', 'vcw', 'vbr', 'vtn', 'vts', 'vsrc', 'vmed', 'vsov', 'vdup', 'vlp', 'vdim', 'vqty', 'vlogos'];
     // Copy a version to the end. If the brand runs in another market, the copy starts in that market so the same concept can be briefed for both.
+    // A half-filled character stops the next action: finish it (or remove it) first, so nothing is copied or added incomplete.
+    function charGap(i) {
+      var l = st.vch[i] || [];
+      for (var k = 0; k < l.length; k++) { var ch = l[k]; if (ch.kind === 'new' ? (!(ch.desc || '').trim() || !ch.done) : !ch.id) return k + 1; }
+      return 0;
+    }
+    function charStop(i) {
+      var g = charGap(i); if (!g) return false;
+      var h = st.ui && st.ui.vc && st.ui.vc[i];
+      if (h) {
+        var m = h.querySelector('.charstop');
+        if (!m) { m = document.createElement('p'); m.className = 'hint charstop'; m.setAttribute('role', 'alert'); h.appendChild(m); }
+        m.textContent = 'Finish Character ' + g + ' first. Complete it or remove it, then carry on.';
+        h.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return true;
+    }
     function dupVersion(i) {
       if (st.v >= 5) return;
       var n = st.v;
@@ -1432,8 +1451,8 @@ window.initBriefingForm = function (CFG, ROOT) {
         cx.__open = function () { if (!st.vcx[i]) { st.vcx[i] = true; ctxPaint(); } };
         cxb.addEventListener('click', function () { setTimeout(ctxPaint, 0); });
         ctxPaint();
-        if (T.noChar) st.vch[i] = [];
-        if (!isCopy && !sec.noCharacter && !T.noChar) { var chh = document.createElement('div'); chh.className = 'vchar'; det.appendChild(chh); st.ui.vc[i] = characterPick(chh, i); }
+        if (T.noChar || !isPM()) st.vch[i] = [];
+        if (!isCopy && !sec.noCharacter && !T.noChar && isPM()) { var chh = document.createElement('div'); chh.className = 'vchar'; det.appendChild(chh); st.ui.vc[i] = characterPick(chh, i); }
         st.ui.v[i] = box((T.batch ? 'B-Roll Batch ' : IT + ' ') + (i + 1) + ' - Details', 'v', function () { return st.vt[i]; }, function (x) { st.vt[i] = x; }, T.batch ? CFG.options.batchDetailsPh : (sec.versionPh || (isCopy ? COPY_VER_PH : kind === 'motion' ? MOTION_VER_PH : VER_PH)), null, 'addver' + i);
         (function (vb) {
           var lr = vb.querySelector('.lrow'); if (!lr || sec.id !== 'marketing' || T.batch) return;
@@ -1534,11 +1553,11 @@ window.initBriefingForm = function (CFG, ROOT) {
       });
       var vr = document.createElement('div'); vr.className = 'addrow addver-row'; vr.style.marginLeft = '0';
       var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'btn btn-primary btn-sm addver'; vb.textContent = '+ Add ' + IT.toLowerCase(); vb.disabled = st.v >= 5;
-      vb.onclick = function () { for (var j = 0; j < st.v; j++) if (!versionGaps(j).length) st.vcol[j] = true; st.v = Math.min(5, st.v + 1); focusKey = 'addver' + (st.v - 1); renderDetails(); paint(); bfAnchorNewVersion(det); };
+      vb.onclick = function () { for (var j0 = 0; j0 < st.v; j0++) if (charStop(j0)) return; for (var j = 0; j < st.v; j++) if (!versionGaps(j).length) st.vcol[j] = true; st.v = Math.min(5, st.v + 1); focusKey = 'addver' + (st.v - 1); renderDetails(); paint(); bfAnchorNewVersion(det); };
       var vh = document.createElement('span'); vh.className = 'hint'; vh.style.margin = '0'; vh.textContent = st.v >= 5 ? 'That is the most for one section.' : sec.mediaOnly ? fromText() : 'Adds ' + fmtMins(sec.flatMins || vMins(kind)) + (isCopy ? ', with a base copy' : (sec.noHook && sec.noVisual) ? '' : ', with a base hook and visual/image');
       vr.appendChild(vb);
       var vdup = document.createElement('button'); vdup.type = 'button'; vdup.className = 'btn btn-ghost btn-sm dup-var'; vdup.textContent = 'Duplicate ' + IT.toLowerCase(); vdup.disabled = st.v === 0 || st.v >= 5; vdup.title = st.v ? 'Copy version ' + st.v + ' as a new version' : 'Add a version first';
-      vdup.onclick = function () { if (st.v) { dupVersion(st.v - 1); bfAnchorNewVersion(det); } };
+      vdup.onclick = function () { if (st.v) { if (charStop(st.v - 1)) return; dupVersion(st.v - 1); bfAnchorNewVersion(det); } };
       vr.appendChild(vdup); vr.appendChild(vh); det.appendChild(vr);
     }
     detailRenderers.push(renderDetails);
@@ -1650,6 +1669,7 @@ window.initBriefingForm = function (CFG, ROOT) {
         dhead.onclick = function () {
           var api = sectionApi['static:' + sec.id];
           if (!api) return;
+          if (!st.vdup[i] && charStop(i)) return;
           if (!st.vdup[i]) {
             var src = {}, uid = 'dup' + Math.random().toString(36).slice(2, 8);
             ['vt', 'vu', 'vi', 'vp', 'vch', 'vb', 'vm', 'vba', 'vma', 'va', 'vit', 'vn'].forEach(function (k) { var v = st[k][i]; if (v !== undefined) src[k] = JSON.parse(JSON.stringify(v)); });
@@ -1691,7 +1711,7 @@ window.initBriefingForm = function (CFG, ROOT) {
             if (!cur) {
               uid = 'lp' + Math.random().toString(36).slice(2, 8);
               var src = {};
-              ['vb', 'vm', 'vba', 'vma'].forEach(function (k) { var v = st[k][i]; if (v !== undefined) src[k] = JSON.parse(JSON.stringify(v)); });
+              ['vb', 'vm', 'vba', 'vma', 'va'].forEach(function (k) { var v = st[k][i]; if (v !== undefined) src[k] = JSON.parse(JSON.stringify(v)); });
               src.vmed = [def.media]; src.vty = ['Landing page']; src.vt = ''; src.ct = ['']; src.mt = [];
               st.vlp[i] = uid;
               if (api.addFrom(src, uid) < 0) { st.vlp[i] = ''; delete dupInfo[uid]; sub.textContent = 'Product can hold up to 5 versions.'; return; }
@@ -2046,6 +2066,56 @@ window.initBriefingForm = function (CFG, ROOT) {
   if (!$('deadline').value) { $('deadline').value = addDays(CFG.today, 7); $('deadline').dispatchEvent(new Event('input', { bubbles: true })); }
 
   function rng(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+  // Optional reference images for the whole brief (Additional step). Up to 5, shrunk in the browser before sending.
+  state.extraImages = [];
+  (function () {
+    var host = $('extraImgF'); if (!host) return;
+    var EX_MAX = 5;
+    host.innerHTML = '<span class="label">Reference images (optional)<span class="pick">Up to ' + EX_MAX + '</span></span>';
+    var row = document.createElement('div'); row.className = 'refimg';
+    var inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = 'image/png,image/jpeg,image/webp,image/gif';
+    var thumbs = document.createElement('span'); thumbs.className = 'refthumbs';
+    var pick = document.createElement('button'); pick.type = 'button'; pick.className = 'btn btn-ghost btn-sm';
+    var nm = document.createElement('span'); nm.className = 'nm'; nm.style.maxWidth = 'none'; nm.style.whiteSpace = 'normal';
+    function show() {
+      var ims = state.extraImages; thumbs.innerHTML = '';
+      ims.forEach(function (im, k) {
+        var w = document.createElement('span'); w.className = 'refthumb';
+        var t = document.createElement('img'); t.alt = im.name; t.src = im.preview; w.appendChild(t);
+        var x = document.createElement('button'); x.type = 'button'; x.className = 'refx'; x.setAttribute('aria-label', 'Remove ' + im.name); x.textContent = '\u00d7';
+        x.onclick = function () { ims.splice(k, 1); nm.textContent = ''; show(); queueProgress(); };
+        w.appendChild(x); thumbs.appendChild(w);
+      });
+      pick.hidden = ims.length >= EX_MAX; pick.textContent = ims.length ? 'Add another' : 'Upload images';
+      if (ims.length >= EX_MAX && !nm.textContent) nm.textContent = 'That is the most for one brief.';
+    }
+    function addFile(f, done) {
+      if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) { nm.textContent = 'Use a PNG, JPG, WebP or GIF.'; return done(); }
+      if (f.size > 12 * 1024 * 1024) { nm.textContent = 'That image is too large. Use one under 12 MB.'; return done(); }
+      var rd = new FileReader();
+      rd.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var sc = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+          var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+          var url = cv.toDataURL('image/jpeg', 0.85);
+          if (state.extraImages.length < EX_MAX) state.extraImages.push({ name: f.name.replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg', data: url.split(',')[1], preview: url });
+          done();
+        };
+        img.onerror = function () { nm.textContent = 'We could not read that image.'; done(); };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    }
+    pick.onclick = function () { nm.textContent = ''; inp.click(); };
+    inp.onchange = function () {
+      var files = Array.prototype.slice.call(inp.files || []); inp.value = '';
+      var room = EX_MAX - state.extraImages.length; if (files.length > room) { nm.textContent = 'Only the first ' + room + ' were added. The limit is ' + EX_MAX + '.'; files = files.slice(0, room); }
+      (function next() { var f = files.shift(); if (!f) { show(); queueProgress(); return; } addFile(f, next); })();
+    };
+    row.appendChild(thumbs); row.appendChild(pick); row.appendChild(nm); row.appendChild(inp); host.appendChild(row); show();
+  })();
   function payload() {
     var g = function (id) { return $(id).value; };
     return {
@@ -2059,7 +2129,7 @@ window.initBriefingForm = function (CFG, ROOT) {
       copy: state.formats.indexOf('Content/Copy') === -1 ? {} : (function () { var o = {}; Object.keys(state.copy).forEach(function (id) { var x = state.copy[id]; o[id] = { versions: x.v, versionText: x.vt.slice(0, x.v), versionTone: x.vn.slice(0, x.v), versionIntent: x.vit.slice(0, x.v), versionCopywriter: rng(x.v).map(function (i) { return !!x.vcw[i]; }), versionAwareness: x.va.slice(0, x.v), versionPersona: x.vp.slice(0, x.v).map(srvPersonaIds), versionBrand: rng(x.v).map(function (i) { return x.vb[i] || ''; }), versionMarket: rng(x.v).map(function (i) { return x.vm[i] || ''; }), copyText: x.ct.slice(0, x.v) }; }); return o; })(),
       resources: state.formats.indexOf('Resources') === -1 ? {} : (function () { var o = {}; Object.keys(state.resources).forEach(function (id) { var x = state.resources[id]; o[id] = { pages: x.p, media: x.media, link: x.link }; }); return o; })(),
       persona: { needed: state.personaNeed === 'Yes', news: personaNewActive() ? state.newPersonas.map(function (n) { return { title: n.title, brand: n.brand, region: n.region, motivator: n.motivator, painPoints: n.painPoints, outcome: n.outcome, failedAlt: n.failedAlt, lifeStage: n.lifeStage }; }) : [], source: 'Persona Library', ids: state.personaNeed === 'Yes' ? state.personas : [] },
-      requirementOther: g('requirementOther'), brief: g('brief'), links: g('links'),
+      requirementOther: g('requirementOther'), brief: g('brief'), links: g('links'), extraImages: (state.extraImages || []).map(function (im) { return { name: im.name, type: im.type, data: im.data }; }),
       weave: (function () { try { return window.weaveText ? weaveText() : ''; } catch (e) { return ''; } })()
     };
   }
@@ -2070,6 +2140,19 @@ window.initBriefingForm = function (CFG, ROOT) {
     e.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
+  // Full-page sending screen so nobody presses Send twice or leaves while the brief is being saved.
+  var sendTimer = 0;
+  function sendingOverlay(on) {
+    var o = document.getElementById('bfSending');
+    if (!o) {
+      o = document.createElement('div'); o.id = 'bfSending'; o.hidden = true; o.setAttribute('role', 'status'); o.setAttribute('aria-live', 'polite');
+      o.innerHTML = '<div class="bfs-box"><div class="bfs-spin" aria-hidden="true"></div><h2>Sending your brief</h2><p class="bfs-msg">Saving it and setting up your card. Please keep this page open.</p></div>';
+      document.body.appendChild(o);
+    }
+    clearTimeout(sendTimer);
+    o.hidden = !on; document.body.classList.toggle('bfs-on', !!on);
+    if (on) { o.querySelector('.bfs-msg').textContent = 'Saving it and setting up your card. Please keep this page open.'; sendTimer = setTimeout(function () { o.querySelector('.bfs-msg').textContent = 'Still working. Brief with lots of versions or images take a little longer.'; }, 12000); }
+  }
   $('form').addEventListener('submit', function (ev) {
     ev.preventDefault();
     $('errors').hidden = true;
@@ -2083,9 +2166,9 @@ window.initBriefingForm = function (CFG, ROOT) {
       showErrors([state.tightUrgent === 'No' ? 'That go live date is too tight (earliest delivery ' + fmtDay(earliestFinish(state.totalMins)) + '). Choose a later date, or tell us it is urgent.' : 'That go live date is too tight. Tell us whether this is urgent.']); return;
     }
     var run = window.BF_API;
-    $('send').disabled = true; $('status').textContent = 'Sending…';
+    $('send').disabled = true; $('status').textContent = ''; sendingOverlay(true);
     function okH(res) {
-      $('send').disabled = false; $('status').textContent = '';
+      $('send').disabled = false; $('status').textContent = ''; sendingOverlay(false);
       if (!res || !res.ok) { showErrors((res && res.errors) || ['Something went wrong.']); return; }
       if (window.qbClear) qbClear();
       $('jobNo').textContent = res.jobNo;
@@ -2093,7 +2176,7 @@ window.initBriefingForm = function (CFG, ROOT) {
       $('formView').hidden = true; $('doneView').hidden = false; bfTop();
     }
     function failH(err) {
-      $('send').disabled = false; $('status').textContent = '';
+      $('send').disabled = false; $('status').textContent = ''; sendingOverlay(false);
       showErrors([(err && err.message) || 'Something went wrong. Try again.']);
     }
     // Opened as a plain file (the shared mock-up) there is no server, so show the done screen with a sample number.
@@ -2677,7 +2760,7 @@ window.initBriefingForm = function (CFG, ROOT) {
       ['Commercial priority', state.priority ? state.priority + (state.priority === 'High' && val('priorityReason') ? ': ' + val('priorityReason') : '') : ''],
       ['Go live date', dline ? fmtDay(dline) + (tooTight() ? ' (too tight: urgent ' + (state.tightUrgent || 'not answered') + ')' : '') : '']
     ]);
-    sec(5, 'Additional', [['Brief information', val('brief'), 'None added'], ['Files, links or job numbers', val('links'), 'None added']]);
+    sec(5, 'Additional', [['Brief information', val('brief'), 'None added'], ['Files, links or job numbers', val('links'), 'None added'], ['Reference images', (state.extraImages || []).length ? state.extraImages.length + ' attached' : '', 'None added']]);
   }
   function openPreview() { renderPreview(); $('pvBack').hidden = false; $('pvClose').focus(); }
   function closePreview() { $('pvBack').hidden = true; $('moreBtn').focus(); }
