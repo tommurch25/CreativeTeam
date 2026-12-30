@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>Briefing form — Creative Hub</title>
+  <link rel="icon" href="assets/logos/favicon_master.svg" />
+  <link rel="stylesheet" href="assets/briefing-hubchrome.css?v=1" />
+  <link rel="stylesheet" href="assets/briefing-form.css?v=1" />
+  <link rel="stylesheet" href="assets/briefing.css?v=1" />
+  <link rel="stylesheet" href="assets/briefing-hubstyle.css?v=1">
+  <script src="assets/app.js?v=63" defer></script>
+</head>
+<body>
+  <nav class="nav hubchrome">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="Quantum Creative Hub" style="display:flex;align-items:center;gap:12px;">
+        <img src="assets/logos/quantum_logo_master_blue.svg" alt="Quantum" />
+        <span style="color:var(--chrome-dark-40);">|</span>
+        <span style="font-weight:600;color:var(--muted);font-size:0.95rem;">Creative Hub</span>
+      </a>
+      <div class="nav-links" id="nav-links">
+        <a href="index.html">Home</a>
+        <a href="jobs.html">Jobs</a>
+        <a href="data.html">Data</a>
+        <a href="resources.html">Resources</a>
+        <a href="showcase.html">Showcase</a>
+        <a class="nav-cta nav-cta-blue" href="https://solis.bynder.com/" target="_blank" rel="noopener">Solis ↗</a>
+        <a class="nav-cta" href="https://docs.google.com/forms/d/e/1FAIpQLScUKFEaGsRDUsAIvRTebVR2CSDq1slB9nup9yxOrakS-XNvlQ/viewform" target="_blank" rel="noopener">Brief in work ↗</a>
+      </div>
+      <button class="nav-burger" id="nav-burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+
+  <main class="banded">
+    <div class="band band-grey"><div class="wrap">
+      <section class="hero compact hubchrome">
+        <div class="eyebrow"><span class="dot"></span> Briefing form</div>
+        <h1>Tell us what you need.</h1>
+        <div class="bf-herointro" id="heroIntro"></div>
+        <div class="hero-cta"><a href="jobs.html">View my current briefs <span>&rarr;</span></a></div>
+      </section>
+    </div></div>
+    <div class="band"><div class="wrap">
+      <div class="bform" id="bform" data-theme="light">
+        <div class="bf-loading" id="bfLoading">Loading the briefing form…</div>
+<div class="qf-wrap">
+  
+
+  <div id="idView" class="glass module" style="margin-top:var(--s5)" hidden>
+    <h2 id="idQ" style="margin:0 0 var(--s2);font-size:1.6rem"></h2>
+    <p id="idSub" style="color:var(--ink-2);margin:0"></p>
+  </div>
+
+  <div id="formView" hidden>
+    
+<div class="formbar glass" id="formBar">
+      <div class="stepper" id="prog" aria-label="Brief progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><div class="s" role="button" tabindex="0" title="Section 1: Job"><span class="n">1</span><span class="l">Job</span><span class="ln"></span></div><div class="s" role="button" tabindex="0" title="Section 2: Audience"><span class="n">2</span><span class="l">Audience</span><span class="ln"></span></div><div class="s" role="button" tabindex="0" title="Section 3: Production"><span class="n">3</span><span class="l">Production</span><span class="ln"></span></div><div class="s" role="button" tabindex="0" title="Section 4: Deadline"><span class="n">4</span><span class="l">Deadline</span><span class="ln"></span></div><div class="s" role="button" tabindex="0" title="Section 5: Additional"><span class="n">5</span><span class="l">Additional</span><span class="ln"></span></div><div class="s" role="button" tabindex="0" title="Section 6: Review"><span class="n">6</span><span class="l">Review</span></div></div>
+      <div class="more">
+        <button class="btn btn-ghost btn-sm" id="moreBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu" aria-label="More options">&middot;&middot;&middot;</button>
+        <div class="menu" id="moreMenu" role="menu" hidden>
+          <div id="menuList">
+            <button class="it" role="menuitem" id="previewBtn" type="button">Preview brief<small>See everything you have entered</small></button>
+            <button class="it" role="menuitem" id="resetBrief" type="button">Reset brief<small>Clear every answer and start again</small></button>
+            <span id="testBanner" hidden><button class="it" role="menuitem" id="autofill" type="button">Autofill test data<small>Test mode only</small></button></span>
+            <button class="it" role="menuitem" id="theme" type="button">Switch theme<small>Prototype only</small></button>
+          </div>
+          <div class="ask" id="resetAsk" role="alertdialog" aria-labelledby="resetAskT" hidden>
+            <b id="resetAskT">Reset this brief?</b>
+            <p>This clears every answer on every step. It cannot be undone.</p>
+            <div class="r"><button class="btn btn-ghost btn-sm" id="resetNo" type="button">Keep it</button><button class="btn btn-sm btn-reset" id="resetYes" type="button">Yes, reset</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <form id="form" class="glass module" novalidate>
+      <section class="pane" data-step="1" aria-labelledby="pt1">
+        <header class="pane-h"><h2 id="pt1" tabindex="-1">About the job</h2><p class="hint" id="jobIntro">What do you need us to make? Please fill in the brief with as much detail as possible, as this makes it easier for us to interpret. We will then send you a job number and a proposed delivery date.</p><div class="whorow"><span class="hint" id="whoami"></span><button class="btn btn-ghost btn-sm" id="idNo" type="button">No, that's not me</button></div><div id="idNoMsg" class="err" hidden>We send the brief under the Google account you are signed in with, so it has to be yours. Switch to your own Quantum account, then reopen this page.<div class="actions"><a class="btn btn-ghost btn-sm" href="https://accounts.google.com/AccountChooser" target="_blank" rel="noopener">Switch Google account</a></div></div></header>
+      <div class="f"><span class="label">Your department<span class="pick">Choose one</span></span><div id="teams"></div><p class="hint" id="teamHint" style="margin:var(--s2) 0 0"></p></div>
+
+      <div class="f" id="brandF"><span class="label">Brand<span class="pick">Choose one or more</span></span>
+        <div class="brand-tools"><input class="field" id="brandQ" type="search" placeholder="Search brands" aria-label="Search brands"><div class="chips" id="brandFilter"></div></div>
+        <div class="brandgrid" id="brands"></div></div>
+      <div class="f" id="regionF" hidden><span class="label">Geo<span class="pick">Choose one or more</span></span><div class="chips" id="regions"></div><p class="hint" id="divHint" style="margin:var(--s2) 0 0"></p></div>
+      <div class="f">
+        <label class="label" for="title">Project title</label>
+        <input class="field" id="title" maxlength="100" placeholder="Campaign Name">
+        <div class="hint" id="titlePreview" style="margin:var(--s1) 0 0"></div>
+      </div>
+
+      <div class="f"><span class="label">New or existing creative</span><div class="chips" id="creativeIs"></div></div>
+      <div class="f" id="existingWrap" hidden><label class="label" for="existingLinks">URL or job number of the existing creative (JN1234)</label><textarea class="field" id="existingLinks" style="min-height:70px"></textarea></div>
+
+      <div class="f" id="complianceF">
+        <span class="label">Before you start, can you confirm you have checked your brief meets compliance?</span>
+        <div class="chips" id="compliance"></div>
+        <p class="hint" id="complianceHint" style="margin:var(--s2) 0 0" hidden>Check your brief meets compliance first. You can only send it once this is Yes.</p>
+      </div>
+
+
+      </section>
+      <section class="pane" data-step="2" aria-labelledby="pt2">
+        <header class="pane-h"><h2 id="pt2" tabindex="-1">Who is your audience?</h2><p class="hint">Tell us who the creative is for. Build out the personas and the audiences you want to use or refer to when you build your brief.</p></header>
+      <div id="audOther" hidden>
+        <div class="f" id="audKindF"><span class="label">Who will see this creative?<span class="pick">Choose one</span></span><div class="mtypes mt3 single" id="audKind"></div></div>
+        <div class="f" id="audSegF" hidden><span class="label">Who outside Quantum is it for?<span class="pick">Choose one</span></span><div class="mtypes mt3 single" id="audSeg"></div></div>
+      </div>
+      <div id="audPM">
+      <div class="f persona-ask">
+        <span class="label">Do you need a persona?</span>
+        <div class="chips" id="personaNeed"></div>
+        <div id="personaYes" class="psplit" hidden>
+          <p class="plead">Use either, or both. <b>Add</b> a persona we have not tested, <b>and/or</b> <b>pick</b> from the library. Everything you choose counts.</p>
+          <div id="personaNewCol" class="glass-inset persona-box pcol">
+            <h3>Add new personas to test <span class="pbadge">Add</span></h3>
+            <p class="hint" style="margin:0 0 var(--s3)">Describe a persona we have not tested before. Add up to five. Each is marked as a hypothesis in the brief.</p>
+            <div id="newPersonaList"></div>
+            <div class="npadd" id="npAddRow">
+              <button type="button" class="btn btn-add" id="addNewPersona">Add a new persona</button>
+              <p class="hint" id="newPersonaCount" style="margin:var(--s3) 0 0"></p>
+            </div>
+          </div>
+        <div id="personaWrap" class="glass-inset persona-box pcol">
+          <h3>Pick from the library <span class="pbadge">Pick</span></h3>
+          <p class="hint" style="margin:0 0 var(--s3)">Choose one or more personas we already have. Open the full library first if you want the detail.</p>
+          <button type="button" id="personaLibBtn" class="btn btn-add btn-sm plibcta">View full persona library</button>
+          <div class="pfilters">
+            <div id="pVerticalWrap" hidden><span class="label">Vertical</span><div class="chips" id="pVertical"></div></div>
+            <div id="pRegionWrap" hidden><span class="label">Geo</span><div class="chips" id="pRegion"></div></div>
+          </div>
+          <p class="hint" id="pStepHint" style="margin:var(--s3) 0 0"></p>
+          <div id="pListWrap" hidden>
+          <span class="label">Personas<span class="pick">Choose one or more</span></span>
+          <p class="hint" id="pCount" style="margin:var(--s3) 0 var(--s2)"></p>
+          <div class="mtypes" id="personaList"></div>
+          <p class="hint" id="pEmpty" style="margin:var(--s3) 0 0" hidden>No personas match these filters, or your chosen brands and geos, yet.</p>
+          </div>
+        </div>
+        <div id="personaSum" class="psum" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="f" id="awareKnowF"><span class="label">Do you know the awareness level?</span><p class="awexp" id="awareExp">Awareness level is how much the audience already knows about the problem and the product, from not knowing they have a problem to being ready to buy. It decides the angle of the creative. Choose every level you want to test. Each version can then be given its own level.</p><div class="chips" id="awareKnow"></div></div>
+      <div class="f" id="awarenessF" hidden><span class="label">Awareness level<span class="pick">Choose one or more, or all of the above</span></span><div class="aware-warn" id="awareWarn" role="alert" hidden>Some awareness levels may not work for iGaming. They are tinted pink.</div><div class="awares" id="awareness"></div></div>
+      <div class="f" id="targetF" hidden><label class="label" for="targetAudience">Who is the target audience, and what is your hypothesis about who they are?</label>
+        <textarea class="field" id="targetAudience" maxlength="800" style="min-height:90px" placeholder="Audience is key, so tell us who you are aiming at and what you believe about them."></textarea></div>
+      </div>
+
+      </section>
+      <section class="pane" data-step="3" aria-labelledby="pt3">
+        <header class="pane-h"><h2 id="pt3" tabindex="-1">Production</h2><p class="hint">Choose the media format, then add versions. Each version has its own character.</p></header>
+      <div class="exist-note glass-inset" id="existingNote" hidden><div><b>Existing creative.</b> The URL or job number you gave in section 1:<div class="exist-ref" id="existingRef"></div></div><button type="button" class="btn btn-ghost btn-sm" id="editExisting">Edit in section 1</button></div>
+      <div class="f"><span class="label">Media format</span><div class="chips" id="formats"></div></div>
+      <div id="motionWrap" class="fmt" hidden>
+        <button type="button" class="fmt-head" aria-expanded="true"><span><h2>Motion</h2><p class="hint">Open the sections you need. Each one has its own versions, variations and media types.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="fmt-body"><div id="motionSections"></div></div>
+      </div>
+      <div id="staticWrap" class="fmt" hidden>
+        <button type="button" class="fmt-head" aria-expanded="true"><span><h2>Static</h2><p class="hint">Open the sections you need. Each one has its own versions, variations and media types.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="fmt-body"><div id="sections"></div></div>
+      </div>
+      <div id="productWrap" class="fmt" hidden>
+        <button type="button" class="fmt-head" aria-expanded="true"><span><h2>Product</h2><p class="hint">Open the section you need: landing page, merchant logo or app.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="fmt-body"><div id="productSections"></div></div>
+      </div>
+      <div id="copyWrap" class="fmt" hidden>
+        <button type="button" class="fmt-head" aria-expanded="true"><span><h2>Content/Copy</h2><p class="hint">Open the sections you need. Each version has a tone, a copy and added copy variations.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="fmt-body"><div id="copySections"></div></div>
+      </div>
+      <div id="resourceWrap" class="fmt" hidden>
+        <button type="button" class="fmt-head" aria-expanded="true"><span><h2>Resources</h2><p class="hint">Open the resource you need. Add the pages, the link to it and the media type.</p></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="fmt-body"><div id="resourceSections"></div></div>
+      </div>
+      <div class="receipt" id="receipt" hidden>
+        <div class="label">Your selection</div>
+        <table id="receiptTable"></table>
+        <p class="hint" id="estNote" style="margin:var(--s3) 0 0"></p>
+      </div>
+
+      <div class="f" id="deptWrap"><span class="label">Department requirements</span><div class="chips" id="teamReqs"></div></div>
+      <div class="f" id="reqWrap" hidden><span class="label">Requirements</span><div class="chips" id="requirements"></div></div>
+      <div class="f" id="otherWrap" hidden><label class="label" for="requirementOther">Other requirement</label><input class="field" id="requirementOther" maxlength="200"></div>
+
+
+      </section>
+      <section class="pane" data-step="4" aria-labelledby="pt4">
+        <header class="pane-h"><h2 id="pt4" tabindex="-1">Deadline</h2><p class="hint">See what the team has on, when we can start and finish, then set your go live date and commercial priority.</p></header>
+      <span class="label" style="display:block;margin-bottom:var(--s2)">Deadline status</span>
+      <div class="cap" id="cap">
+        <div class="cap-h"><span class="label">Current estimated team capacity</span><span class="pill" id="capPill"></span></div>
+        <div class="cap-bar"><span class="z ok"></span><span class="z warn"></span><span class="z full"></span><span class="cap-pct" id="capPct"></span><span class="cap-pin" id="capPin"></span></div>
+        <div class="cap-key"><span><i style="background:#2ae864"></i>Capacity up to 80%</span><span><i style="background:#ff9f1c"></i>Stretching 80–90%</span><span><i style="background:#f42ca4"></i>Over 90%+</span></div>
+      </div>
+
+      <div class="predict" id="predict">
+        <div class="pstats">
+          <div class="pst"><div class="label">Next available start date</div><span id="pDate" class="pdate"></span></div>
+          <div class="pst pst-est"><div class="label">Estimated production time</div><span id="pMins" class="pdate"></span><span id="pBadge" class="pill"></span></div>
+          <div class="pst"><div class="label">Earliest delivery</div><span id="pFin" class="pdate"></span></div>
+        </div>
+        <p class="hint" id="pNote" style="margin:var(--s3) 0 0"></p>
+        <div id="pWarn" class="err" hidden></div>
+        <button type="button" class="team-toggle" id="teamToggle" aria-expanded="false" aria-controls="teamBody"><span>See what the team has on <em id="teamSum"></em></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div id="teamBody" hidden>
+      <div class="f" style="margin-bottom:var(--s4)">
+        <span class="label" style="display:block;margin-bottom:var(--s2)">Workload by brand<span class="hint" style="display:inline;margin-left:var(--s3)">Share of estimated hours</span></span>
+        <div class="split glass-inset" id="split"></div>
+      </div>
+
+      <div class="f" style="margin-bottom:var(--s4)">
+        <span class="label" style="display:block;margin-bottom:var(--s2)">Current jobs<span class="pill pill-neutral" id="qSample" hidden style="margin-left:var(--s3)">Sample data</span></span>
+        <div class="queue" id="queue"><div class="q-col glass-inset" id="qPending"></div><div class="q-col glass-inset" id="qAssigned"></div></div>
+      </div>
+
+        </div>
+      </div>
+
+      <div class="f"><label class="label" for="deadline">Preferred go live date</label><input class="field" type="date" id="deadline">
+        <p class="hint" style="margin:var(--s2) 0 0">This is the date you plan to go live. Our jobs are prioritised around all go live dates.</p></div>
+      <div class="f" id="tightWrap" hidden>
+        <div class="err">That go live date is too tight for the time needed. Is this urgent?</div>
+        <div class="chips" id="tightUrgent" style="margin-top:var(--s3)"></div>
+        <p class="hint" id="tightHint" style="margin:var(--s2) 0 0" hidden></p>
+      </div>
+      <div class="f" id="priorityF" style="margin-top:var(--s5)"><span class="label">Commercial priority<span class="pick">Choose one</span></span>
+        <div class="chips" id="priority"></div>
+        <p class="hint" style="margin:var(--s2) 0 0">How much this job matters to the business. We use it, with your go live date, to order our work.</p>
+        <div class="f" id="priorityWhy" style="margin-top:var(--s4)" hidden><label class="label" for="priorityReason">High pushes this job up our priorities. Give a short justification, ideally the opportunity it unlocks.</label>
+          <textarea class="field" id="priorityReason" maxlength="800" style="min-height:90px" placeholder="What is the opportunity, and what happens if we miss it?"></textarea>
+        </div>
+      </div>
+
+
+      </section>
+      <section class="pane" data-step="5" aria-labelledby="pt5">
+        <header class="pane-h"><h2 id="pt5" tabindex="-1">Additional</h2><p class="hint">Add the last details and send the brief.</p></header>
+      <div class="f"><label class="label" for="brief">Additional brief information (optional)</label><textarea class="field" id="brief" style="min-height:160px"></textarea></div>
+      <div class="f"><label class="label" for="links">Additional files, links or job numbers (optional)</label><textarea class="field" id="links" style="min-height:90px"></textarea></div>
+
+
+      </section>
+      <section class="pane" data-step="6" aria-labelledby="pt6">
+        <header class="pane-h"><h2 id="pt6" tabindex="-1">Review</h2><p class="hint">Check everything before you send. Use Go to section to change anything.</p></header>
+        <div id="reviewBody" class="pv-body"></div>
+      </section>
+      <div id="errors" class="err" hidden></div>
+    </form>
+    <div class="wiz-nav glass" id="wizNav">
+      <button class="btn btn-ghost" id="back" type="button" hidden>Back</button>
+      <div class="progwrap"><div class="tm" id="navTime"></div><div class="it2"><span id="navSub"></span><button type="button" class="navprev" id="navPreview">Preview</button><span id="status" class="hint" style="margin:0"></span></div></div>
+      <button class="btn btn-primary" id="next" type="button">Continue</button>
+      <button class="btn btn-primary" id="send" type="submit" form="form" hidden>Send brief</button>
+    </div>
+  </div>
+
+  <div id="doneView" class="glass module done" hidden>
+    <div class="label">Brief sent</div>
+    <div class="jobno" id="jobNo" hidden></div>
+    <p style="color:var(--ink-2)">We have it. The assigners are choosing a creative and you get the delivery date as soon as they do.</p>
+    <div id="warns" class="hint"></div>
+    <div class="actions" style="justify-content:center"><a class="btn btn-primary" id="seeAll" href="jobs.html">See all briefs</a><button class="btn btn-ghost" id="another" type="button">Send another</button></div>
+  </div>
+</div>
+
+<div class="pv-back" id="plBack" hidden>
+  <div class="pv glass" role="dialog" aria-modal="true" aria-labelledby="plT">
+    <div class="pv-top"><div><div class="label">Persona Library</div><h2 id="plT">Full persona library</h2><p class="hint" id="plSub" style="margin:var(--s2) 0 0"></p></div><button class="btn btn-ghost btn-sm" id="plClose" type="button">Close</button></div>
+    <div id="plBody"></div>
+  </div>
+</div>
+
+<div class="pv-back" id="exBack" hidden>
+  <div class="pv glass" role="dialog" aria-modal="true" aria-labelledby="exT">
+    <div class="pv-top"><div><div class="label">Example</div><h2 id="exT">Example version</h2></div><button class="btn btn-ghost btn-sm" id="exClose" type="button">Close</button></div>
+    <div id="exBody"></div>
+  </div>
+</div>
+
+<div class="pv-back" id="pvBack" hidden>
+  <div class="pv glass" role="dialog" aria-modal="true" aria-labelledby="pvT">
+    <div class="pv-top"><div><div class="label">So far</div><h2 id="pvT">Brief preview</h2></div><button class="btn btn-ghost btn-sm" id="pvClose" type="button">Close</button></div>
+    <div id="pvBody"></div>
+  </div>
+</div>
+
+
+      </div>
+    </div></div>
+  </main>
+
+  <footer class="hubchrome">
+    <div class="wrap footer-grid">
+      <div class="foot-brand">
+        <img class="foot-logo" src="assets/logos/quantum_logo_white.svg" alt="Quantum" />
+        <p class="foot-tag">The creative team's hub — brief in work, follow jobs, and see how the studio is performing.</p>
+        <a class="foot-corp" href="https://www.quantum.media/" target="_blank" rel="noopener">quantum.media ↗</a>
+      </div>
+      <nav class="foot-nav" aria-label="Footer">
+        <div class="foot-col-title">Explore</div>
+        <a href="index.html">Home</a>
+        <a href="jobs.html">Jobs</a>
+        <a href="data.html">Data</a>
+        <a href="resources.html">Resources</a>
+        <a href="showcase.html">Showcase</a>
+      </nav>
+      <div class="foot-actions">
+        <div class="foot-col-title">Get in touch</div>
+        <a class="foot-fb" href="https://slack.com/app_redirect?channel=U08KV5Q7B6W" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>Send feedback</a>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLScUKFEaGsRDUsAIvRTebVR2CSDq1slB9nup9yxOrakS-XNvlQ/viewform" target="_blank" rel="noopener">Brief in work ↗</a>
+      </div>
+    </div>
+    <div class="wrap footer-bar">
+      <span>Quantum Creative Hub</span>
+      <span>Internal use only · V2.01</span>
+    </div>
+  </footer>
+
+  <script src="assets/briefing-form.js?v=1"></script>
+  <script>
+    // Where the form's server lives: the deployed Apps Script web app (Deploy > Manage deployments).
+    // Leave empty to run on sample data (nothing is sent).
+    const FORM_API = 'https://script.google.com/macros/s/AKfycbyXuOd60WEkfjJH-fg7LxHV0hYiaWlP_vmTAOgTffYGLd_p1dGrlXU7gf3ECOlJvegAGA/exec';
+    const root = document.getElementById('bform');
+    function jwtClaims(t) { try { return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return {}; } }
+    async function gate() { try { const r = await fetch('/whoami', { cache: 'no-store' }); const d = await r.json(); return d && d.token ? d.token : ''; } catch (e) { return ''; } }
+    (async function () {
+      const token = await gate(), c = jwtClaims(token);
+      let cfg;
+      if (FORM_API) {
+        window.BF_API = (action, data) => fetch(FORM_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, token }, data || {})) }).then(r => r.json());
+        const r = await BF_API('config');
+        if (!r || !r.ok) { document.getElementById('bfLoading').textContent = (r && r.error) || 'The briefing form is unavailable right now. Please try again shortly.'; return; }
+        cfg = r.cfg;
+      } else {
+        try { const rs = await fetch('assets/briefing-form-sample.json'); if (!rs.ok) throw new Error(rs.status); cfg = await rs.json(); }
+        catch (e) { document.getElementById('bfLoading').textContent = 'Could not load assets/briefing-form-sample.json (' + e.message + '). Check the file is uploaded next to the other briefing files.'; return; }   // sample data, nothing is sent
+        if (c.email) { cfg.email = c.email; cfg.name = c.name || cfg.name; }
+      }
+      document.getElementById('bfLoading').remove();
+      try { window.initBriefingForm(cfg, root); } catch (e) { root.insertAdjacentHTML('afterbegin', '<p class="bf-loading">The form failed to start: ' + e.message + '</p>'); throw e; }
+      // Move the intro + "sending as" row up into the hub hero.
+      try { const hi = document.getElementById('heroIntro'), ji = document.getElementById('jobIntro'), wr = root.querySelector('.whorow'), nm = document.getElementById('idNoMsg'), no = document.getElementById('idNo');
+        if (hi && ji) { ji.className = 'lead'; hi.appendChild(ji); if (wr) hi.appendChild(wr); if (nm) hi.appendChild(nm); if (no) no.className = 'bf-notme'; } } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
