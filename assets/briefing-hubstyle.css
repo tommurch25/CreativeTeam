@@ -182,3 +182,12 @@
 @media (prefers-reduced-motion:reduce){ #bfSending .bfs-spin{ animation-duration:2.4s; } }
 body.bfs-on{ overflow:hidden; }
 .bform .charstop{ color:#f42ca4; font-weight:700; margin:.6rem 0 0; }
+
+/* Complete version row: button and message sit on one centred line. */
+.bform .vdone{ align-items:center; gap:.9rem; }
+.bform .vdone .err,.bform .vdone .ferr{ margin:0; }
+
+/* Section arrows: a clear circular button, not a tiny glyph. */
+.bform .acc-head .chev,.bform .fmt-head .chev{ flex:none; display:grid; place-items:center; width:36px; height:36px; margin:0; border-radius:50%; border:1.5px solid #cfd3d7; background:#fff; color:#0086ff; font-size:1.2rem; line-height:1; transition:transform .15s, background .15s, border-color .15s; }
+.bform .acc-head:hover .chev,.bform .fmt-head:hover .chev{ background:#eaf4ff; border-color:#0086ff; }
+.bform .acc-head:focus-visible .chev,.bform .fmt-head:focus-visible .chev{ outline:2px solid #0086ff; outline-offset:2px; }

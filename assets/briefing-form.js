@@ -1499,7 +1499,7 @@ window.initBriefingForm = function (CFG, ROOT) {
         var dm = document.createElement('span'); dm.className = 'err'; dm.hidden = true;
         db.onclick = function () {
           var g = versionGaps(i);
-          if (g.length) { dm.textContent = 'Finish the ' + g.join(', ') + ' first.'; dm.hidden = false; showFieldErrors(gapItems(i)); return; }
+          if (g.length) { dm.hidden = true; showFieldErrors(gapItems(i)); return; }
           var wrapEl = db.closest('.vwrap'), hostEl = db.closest('.acc') || document, keep = wrapEl ? holdPos(wrapEl, function () { return hostEl.querySelectorAll('.vwrap')[i]; }) : null;
           st.vcol[i] = true; renderDetails(); paint(); if (keep) keep();
         };
@@ -1711,8 +1711,8 @@ window.initBriefingForm = function (CFG, ROOT) {
             if (!cur) {
               uid = 'lp' + Math.random().toString(36).slice(2, 8);
               var src = {};
-              ['vb', 'vm', 'vba', 'vma', 'va'].forEach(function (k) { var v = st[k][i]; if (v !== undefined) src[k] = JSON.parse(JSON.stringify(v)); });
-              src.vmed = [def.media]; src.vty = ['Landing page']; src.vt = ''; src.ct = ['']; src.mt = [];
+              ['vb', 'vm', 'vba', 'vma', 'va', 'vu', 'vi'].forEach(function (k) { var v = st[k][i]; if (v !== undefined) src[k] = JSON.parse(JSON.stringify(v)); });
+              src.vmed = [def.media]; src.vty = ['Landing page']; src.vt = st.vt[i] || ''; src.ct = ['']; src.mt = [];
               st.vlp[i] = uid;
               if (api.addFrom(src, uid) < 0) { st.vlp[i] = ''; delete dupInfo[uid]; sub.textContent = 'Product can hold up to 5 versions.'; return; }
               var pc = [].slice.call(document.querySelectorAll('#formats .chip')).filter(function (q) { return q.textContent.indexOf('Product') !== -1; })[0];
