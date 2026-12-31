@@ -184,12 +184,12 @@ body.bfs-on{ overflow:hidden; }
 .bform .charstop{ color:#f42ca4; font-weight:700; margin:.6rem 0 0; }
 
 /* Complete version row: button and message sit on one centred line. */
-.bform .vdone{ align-items:center; gap:.9rem; flex-wrap:wrap; margin-top:1rem; padding:.9rem 1rem; border:1.5px dashed #0086ff; border-radius:12px; background:#f2f8ff; }
-.bform .vdone .vdone-hint{ flex:1 1 16rem; color:#3a4a5a; font-weight:600; font-size:.95rem; }
-.bform .vdone .btn{ font-weight:800; }
+.bform :is(.vdone,.chdn){ display:flex; align-items:center; justify-content:flex-start; gap:1rem; flex-wrap:wrap; margin-top:1rem; box-sizing:border-box; max-width:100%; padding:.9rem 1rem; border:1.5px dashed #0086ff; border-radius:12px; background:#f2f8ff; }
+.bform :is(.vdone,.chdn) .vdone-hint{ flex:0 1 auto; color:#3a4a5a; font-weight:600; font-size:.95rem; }
+.bform :is(.vdone,.chdn) .btn{ font-weight:800; }
 /* Buttons in Title Case */
 .bform .btn{ text-transform:capitalize; }
-.bform .vdone .err,.bform .vdone .ferr{ margin:0; }
+.bform :is(.vdone,.chdn) .err,.bform :is(.vdone,.chdn) .ferr{ margin:0; }
 
 /* Section arrows: a clear circular button, not a tiny glyph. */
 .bform .acc-head .chev,.bform .fmt-head .chev{ flex:none; display:grid; place-items:center; width:36px; height:36px; margin:0; border-radius:50%; border:1.5px solid #cfd3d7; background:#fff; color:#0086ff; font-size:1.2rem; line-height:1; transition:transform .15s, background .15s, border-color .15s; }

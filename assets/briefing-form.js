@@ -287,7 +287,8 @@ window.initBriefingForm = function (CFG, ROOT) {
         n.done = true; renderNewPersonas(); layout(); refreshPersonaPickers(); keepP();
         var add0 = $('addNewPersona'); if (add0 && !add0.disabled) add0.focus({ preventScroll: true });
       };
-      dn.appendChild(db); dn.appendChild(dm); card.appendChild(dn);
+      var dh = document.createElement('span'); dh.className = 'vdone-hint'; dh.textContent = 'Finished with this persona? Press Complete to save it.'; db.textContent = '\u2713 ' + db.textContent;
+      dn.appendChild(db); dn.appendChild(dh); dn.appendChild(dm); card.appendChild(dn);
       host.appendChild(card);
     });
     var open = state.newPersonas.some(function (n) { return !n.done; });
@@ -989,7 +990,8 @@ window.initBriefingForm = function (CFG, ROOT) {
               if (!(ch.desc || '').trim()) { dm.textContent = 'Describe the character first.'; dm.hidden = false; return; }
               var keep = holdPos(db, function () { return cards.children[k]; }); ch.done = true; paintCards(); paint(); keep();
             };
-            dn.appendChild(db); dn.appendChild(dm); c.appendChild(dn);
+            var dh = document.createElement('span'); dh.className = 'vdone-hint'; dh.textContent = 'Finished with this character? Press Complete to save it.'; db.textContent = '\u2713 ' + db.textContent;
+            dn.appendChild(db); dn.appendChild(dh); dn.appendChild(dm); c.appendChild(dn);
           } else libBody(ch, k, c);
           cards.appendChild(c);
         });
@@ -1505,7 +1507,7 @@ window.initBriefingForm = function (CFG, ROOT) {
         };
         var dh = document.createElement('span'); dh.className = 'vdone-hint'; dh.textContent = 'Finished with this ' + IT.toLowerCase() + '? Press Complete to save it.';
         db.textContent = '\u2713 ' + db.textContent;
-        dn.appendChild(dh); dn.appendChild(db); dn.appendChild(dm); det.appendChild(dn); st.ui.done[i] = dn;
+        dn.appendChild(db); dn.appendChild(dh); dn.appendChild(dm); det.appendChild(dn); st.ui.done[i] = dn;
       })(i);
       // Group each version into a wrapper: a summary row (finished) or the full questions (open).
       var wraps = [], wcur = null, wbody = null, wn = -1;

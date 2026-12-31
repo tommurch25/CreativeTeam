@@ -11,11 +11,18 @@
   <script src="assets/app.js?v=63" defer></script>
 
 <style>
+.band.band-tight{ padding-top:20px !important; margin-top:0 !important; }
+.band-grey:has(+ .band-tight){ padding-bottom:0 !important; }
 .mb{ --blue:#0086ff; --ink:#1d2b36; --mute:#6b7885; --line:#e3e8ee; font-family:inherit; }
 .mb-tiles{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:0 0 18px; }
 .mb-t{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
 .mb-t .k{ display:block; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); font-weight:700; }
 .mb-t b{ font-size:1.8rem; color:var(--ink); }
+.mb-who{ display:flex; align-items:center; gap:10px; margin:0 0 14px; }
+.mb-who label{ font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); font-weight:700; }
+.mb-who select{ border:1px solid var(--line); border-radius:999px; background:#fff; padding:8px 14px; font-weight:700; font-size:.92rem; color:var(--ink); min-width:220px; }
+.mb-search{ margin:0 0 14px; }
+.mb-search input{ width:100%; max-width:420px; box-sizing:border-box; border:1px solid var(--line); border-radius:999px; background:#fff; padding:10px 16px; font-size:.95rem; color:var(--ink); }
 .mb-chips{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
 .mb-chip{ border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:7px 14px; font-weight:700; font-size:.9rem; cursor:pointer; }
 .mb-chip.on{ background:var(--blue); border-color:var(--blue); color:#fff; }
@@ -25,6 +32,7 @@
 .mb-meta .br{ background:#f1f4f7; border-radius:999px; padding:2px 10px; font-weight:700; color:var(--ink); }
 .mb-right{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
 .mb-pill{ border-radius:999px; padding:4px 12px; font-size:.82rem; font-weight:800; background:#f1f4f7; color:var(--ink); }
+.mb-pill.done{ background:#e3f6e8; color:#1b7a3a; }
 .mb-pill.pend{ background:#fff3df; color:#a35f00; } .mb-pill.prog{ background:#e6f1ff; color:#0a5bb5; } .mb-pill.late{ background:#fde8f1; color:#a3004f; }
 .mb-btn{ border-radius:999px; padding:8px 16px; font-weight:800; font-size:.9rem; text-decoration:none; border:1.5px solid var(--blue); color:var(--blue); background:#fff; cursor:pointer; }
 .mb-btn.fill{ background:var(--blue); color:#fff; }
@@ -32,6 +40,19 @@
 .mb-note{ flex-basis:100%; color:var(--mute); font-size:.85rem; margin:0; }
 .mb-test{ font-size:.7rem; font-weight:800; letter-spacing:.06em; background:#eef0f3; color:#5b6670; border-radius:6px; padding:2px 7px; }
 .mb-empty,.mb-load{ padding:28px; text-align:center; color:var(--mute); background:#fff; border:1px dashed var(--line); border-radius:14px; }
+
+.mb-modal{ position:fixed; inset:0; background:rgba(20,30,40,.55); z-index:1000; display:flex; align-items:flex-start; justify-content:center; padding:5vh 16px; overflow:auto; }
+.mb-modal[hidden]{ display:none; }
+.mb-sheet{ background:#fff; border-radius:18px; max-width:760px; width:100%; padding:26px 28px 30px; box-shadow:0 20px 60px rgba(0,0,0,.3); position:relative; }
+.mb-sheet h2{ margin:0 40px 6px 0; font-size:1.4rem; color:var(--ink); }
+.mb-sheet .sub{ color:var(--mute); margin:0 0 18px; font-size:.9rem; }
+.mb-x{ position:absolute; top:16px; right:16px; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:#fff; font-size:1.2rem; cursor:pointer; color:var(--ink); }
+.mb-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px 20px; margin:0 0 20px; }
+.mb-grid .k{ display:block; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); font-weight:700; }
+.mb-grid .v{ font-weight:700; color:var(--ink); }
+.mb-blk{ margin:0 0 18px; }
+.mb-blk h3{ margin:0 0 6px; font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); }
+.mb-blk pre{ margin:0; white-space:pre-wrap; word-wrap:break-word; font-family:inherit; font-size:.95rem; line-height:1.5; color:var(--ink); background:#f6f8fa; border-radius:12px; padding:12px 14px; }
 </style>
 </head>
 <body>
@@ -65,11 +86,13 @@
         <div class="hero-cta"><a href="briefing-form.html">New brief <span>&rarr;</span></a></div>
       </section>
     </div></div>
-    <div class="band"><div class="wrap">
+    <div class="band band-tight"><div class="wrap">
       <div class="mb" id="mb">
         <div class="mb-load" id="mbLoad">Loading your briefs…</div>
         <div id="mbBody" hidden>
+          <div class="mb-who" id="mbWhoBox" hidden><label for="mbWho">Showing</label><select id="mbWho"></select></div>
           <div class="mb-tiles" id="mbTiles"></div>
+          <div class="mb-search"><input type="search" id="mbQ" placeholder="Search by title, job number or name" aria-label="Search briefs"></div>
           <div class="mb-chips" id="mbChips"></div>
           <div id="mbList"></div>
         </div>
@@ -104,47 +127,90 @@
     </div>
   </footer>
 
+  <div class="mb-modal" id="mbModal" hidden role="dialog" aria-modal="true" aria-labelledby="mbmT"><div class="mb-sheet"><button type="button" class="mb-x" id="mbmX" aria-label="Close">&times;</button><div id="mbmBody"></div></div></div>
   <script>
     const FORM_API = 'https://script.google.com/macros/s/AKfycbyXuOd60WEkfjJH-fg7LxHV0hYiaWlP_vmTAOgTffYGLd_p1dGrlXU7gf3ECOlJvegAGA/exec';
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const dayFmt = iso => { const p = String(iso || '').split('-'); return p.length === 3 ? (+p[2]) + ' ' + MON[+p[1] - 1] + (p[0] !== String(new Date().getFullYear()) ? ' ' + p[0] : '') : ''; };
     const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-    let BRIEFS = [], FILTER = 'all';
+    let BRIEFS = [], FILTER = 'all', CAN_ALL = false, HAVE_ALL = false, WHO = 'mine', TOKEN = '';
     async function gate() { try { const r = await fetch('/whoami', { cache: 'no-store' }); const d = await r.json(); return d && d.token ? d.token : ''; } catch (e) { return ''; } }
-    const kind = b => b.status === 'Pending' ? 'pend' : b.status === 'In progress' ? 'prog' : 'other';
+    const kind = b => b.status === 'Pending' ? 'pend' : b.status === 'In progress' ? 'prog' : b.status === 'Completed' ? 'done' : 'other';
+    let QRY = '';
+    const inScope = b => (WHO === 'all' || (WHO === 'mine' ? b.mine : b.fromEmail === WHO)) && (!QRY || [b.title, b.job, b.from, b.brands, b.formats].join(' ').toLowerCase().indexOf(QRY) > -1);
+    function drawWho() {
+      const box = document.getElementById('mbWhoBox'); if (!CAN_ALL) { box.hidden = true; return; }
+      const people = {}; BRIEFS.forEach(b => { if (b.fromEmail && !b.mine) people[b.fromEmail] = b.from || b.fromEmail; });
+      const opts = [['mine', 'My briefs'], ['all', 'Everyone']].concat(Object.keys(people).sort((a, c) => people[a].localeCompare(people[c])).map(e => [e, people[e]]));
+      const sel = document.getElementById('mbWho'); sel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}"${v === WHO ? ' selected' : ''}>${esc(l)}</option>`).join(''); box.hidden = false;
+    }
     function draw() {
-      const n = f => BRIEFS.filter(b => f === 'all' || kind(b) === f).length;
+      const SC = BRIEFS.filter(inScope);
+      const n = f => SC.filter(b => f === 'all' || kind(b) === f).length;
       document.getElementById('mbTiles').innerHTML =
         `<div class="mb-t"><span class="k">Pending</span><b>${n('pend')}</b></div><div class="mb-t"><span class="k">In progress</span><b>${n('prog')}</b></div><div class="mb-t"><span class="k">All briefs</span><b>${n('all')}</b></div>`;
-      document.getElementById('mbChips').innerHTML = [['all', 'All'], ['pend', 'Pending'], ['prog', 'In progress'], ['other', 'Closed']]
+      document.getElementById('mbChips').innerHTML = [['all', 'All'], ['pend', 'Pending'], ['prog', 'In progress'], ['done', 'Completed'], ['other', 'Other']]
         .map(([k, l]) => `<button type="button" class="mb-chip${FILTER === k ? ' on' : ''}" data-f="${k}">${l} ${n(k)}</button>`).join('');
-      const list = BRIEFS.filter(b => FILTER === 'all' || kind(b) === FILTER);
+      const list = SC.filter(b => FILTER === 'all' || kind(b) === FILTER);
       document.getElementById('mbList').innerHTML = list.length ? list.map(b => {
-        const late = b.goLive && b.goLive < todayISO() && b.status !== 'Closed';
-        const pill = b.status === 'Pending' ? '<span class="mb-pill pend">Pending</span>' : b.status === 'In progress' ? `<span class="mb-pill prog">Assigned to ${esc(b.who || 'a designer')}</span>` : `<span class="mb-pill">${esc(b.status)}</span>`;
+        const late = b.goLive && b.goLive < todayISO() && b.status !== 'Completed';
+        const pill = b.status === 'Pending' ? '<span class="mb-pill pend">Pending</span>' : b.status === 'In progress' ? `<span class="mb-pill prog">Assigned to ${esc(b.who || 'a designer')}</span>` : `<span class="mb-pill ${b.status === 'Completed' ? 'done' : ''}">${esc(b.status)}</span>`;
         const edit = b.editable ? `<a class="mb-btn fill" href="briefing-form.html?edit=${encodeURIComponent(b.job)}">Edit brief</a>` : '';
+        const prev = `<button type="button" class="mb-btn" data-prev="${esc(b.job)}">Preview</button>`;
         const card = b.cardUrl ? `<a class="mb-btn" href="${esc(b.cardUrl)}" target="_blank" rel="noopener">View card &#8599;</a>` : '';
         const chat = b.status === 'In progress' ? (b.chatUrl ? `<a class="mb-btn fill" href="${esc(b.chatUrl)}" target="_blank" rel="noopener">Chat to ${esc(b.who)}</a>` : '') : '';
         const again = b.again ? `<a class="mb-btn" href="briefing-form.html?again=${encodeURIComponent(b.job)}" title="Start a new brief from this one">Brief again</a>` : '';
-        const note = b.status === 'Pending' && !b.editable ? 'Sent before editing was available, so it cannot be reopened. Message us with any change.'
+        const note = !b.mine ? '' : b.status === 'Pending' && !b.editable ? 'Sent before editing was available, so it cannot be reopened. Message us with any change.'
           : b.status === 'In progress' ? `This is assigned to ${esc(b.who || 'a designer')}, so it is locked. Chat to them if you need to discuss or change anything.` : '';
         return `<div class="mb-row"><div><div class="t">${esc(b.title || 'Untitled brief')} ${b.test ? '<span class="mb-test">TEST</span>' : ''}</div>` +
           `<div class="mb-meta">${b.brands ? `<span class="br">${esc(b.brands.split(/,\s*/).map(x => x.split(' ')[0]).slice(0, 2).join(', '))}${b.brands.split(/,\s*/).length > 2 ? ' +' + (b.brands.split(/,\s*/).length - 2) : ''}</span>` : ''}` +
-          `<span>${esc(b.formats)}</span>${b.goLive ? `<span>${late ? 'Was due' : 'Go live'} ${esc(dayFmt(b.goLive))}</span>` : ''}${b.time ? `<span>~${esc(b.time)}</span>` : ''}<span>${esc(b.job)}</span></div></div>` +
-          `<div class="mb-right">${pill}${edit}${chat}${again}${card}</div>${note ? `<p class="mb-note">${esc(note)}</p>` : ''}</div>`;
+          `<span>${esc(b.formats)}</span>${!b.mine && b.from ? `<span>From ${esc(b.from)}</span>` : ''}${b.goLive ? `<span>${late ? 'Was due' : 'Go live'} ${esc(dayFmt(b.goLive))}</span>` : ''}${b.time ? `<span>~${esc(b.time)}</span>` : ''}<span>${esc(b.job)}</span></div></div>` +
+          `<div class="mb-right">${pill}${edit}${chat}${again}${prev}${card}</div>${note ? `<p class="mb-note">${esc(note)}</p>` : ''}</div>`;
       }).join('') : '<div class="mb-empty">Nothing here yet.</div>';
     }
     document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('.mb-chip'); if (c) { FILTER = c.dataset.f; draw(); } });
+    function closePrev() { document.getElementById('mbModal').hidden = true; document.body.style.overflow = ''; }
+    async function openPrev(job) {
+      const m = document.getElementById('mbModal'), body = document.getElementById('mbmBody');
+      body.innerHTML = '<p class="sub">Loading…</p>'; m.hidden = false; document.body.style.overflow = 'hidden';
+      try {
+        const r = await fetch(FORM_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'briefDetail', token: TOKEN, job }) }).then(x => x.json());
+        if (!r || !r.ok) { body.innerHTML = `<p class="sub">${esc((r && r.error) || 'Could not load the preview.')}</p>`; return; }
+        body.innerHTML = `<h2 id="mbmT">${esc(r.title || 'Brief')}</h2><p class="sub">${esc(r.job)}</p>` +
+          `<div class="mb-grid">${r.fields.map(f => `<div><span class="k">${esc(f[0])}</span><span class="v">${esc(f[1])}</span></div>`).join('')}</div>` +
+          r.blocks.map(b => `<div class="mb-blk"><h3>${esc(b[0])}</h3><pre>${esc(b[1])}</pre></div>`).join('') +
+          (r.cardUrl ? `<a class="mb-btn" href="${esc(r.cardUrl)}" target="_blank" rel="noopener">View card &#8599;</a>` : '');
+      } catch (e) { body.innerHTML = '<p class="sub">Could not reach the server. Try again shortly.</p>'; }
+    }
+    document.addEventListener('click', e => {
+      const p = e.target.closest && e.target.closest('[data-prev]'); if (p) { openPrev(p.dataset.prev); return; }
+      if (e.target.id === 'mbModal' || (e.target.closest && e.target.closest('#mbmX'))) closePrev();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePrev(); });
+    async function fetchBriefs(scope) {
+      const r = await fetch(FORM_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'myBriefs', token: TOKEN, scope }) }).then(x => x.json());
+      if (!r || !r.ok) throw new Error((r && r.error) || 'Could not load your briefs. Try again shortly.');
+      return r;
+    }
+    document.getElementById('mbQ').addEventListener('input', e => { QRY = e.target.value.trim().toLowerCase(); draw(); });
+    document.getElementById('mbWho').addEventListener('change', async e => {
+      WHO = e.target.value;
+      if (WHO !== 'mine' && !HAVE_ALL) {
+        const sel = e.target; sel.disabled = true;
+        try { const r = await fetchBriefs('all'); BRIEFS = r.briefs || []; HAVE_ALL = true; } catch (err) { WHO = 'mine'; }
+        sel.disabled = false;
+      }
+      drawWho(); draw();
+    });
     (async function () {
       const load = document.getElementById('mbLoad');
-      const token = await gate();
-      if (!token) { load.textContent = 'Sign in through the Creative Hub to see your briefs.'; return; }
+      TOKEN = await gate();
+      if (!TOKEN) { load.textContent = 'Sign in through the Creative Hub to see your briefs.'; return; }
       try {
-        const r = await fetch(FORM_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'myBriefs', token }) }).then(x => x.json());
-        if (!r || !r.ok) { load.textContent = (r && r.error) || 'Could not load your briefs. Try again shortly.'; return; }
-        BRIEFS = r.briefs || []; load.hidden = true; document.getElementById('mbBody').hidden = false; draw();
-      } catch (e) { load.textContent = 'Could not reach the server. Try again shortly.'; }
+        const r = await fetchBriefs('mine');
+        BRIEFS = r.briefs || []; CAN_ALL = !!r.canViewAll; load.hidden = true; document.getElementById('mbBody').hidden = false; drawWho(); draw();
+      } catch (e) { load.textContent = e.message || 'Could not reach the server. Try again shortly.'; }
     })();
   </script>
 </body>
