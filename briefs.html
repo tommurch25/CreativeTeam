@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>My briefs — Creative Hub</title>
+  <link rel="icon" href="assets/logos/favicon_master.svg" />
+  <link rel="stylesheet" href="assets/briefing-hubchrome.css?v=1" />
+  <link rel="stylesheet" href="assets/briefing-hubstyle.css?v=1">
+  <script src="assets/app.js?v=63" defer></script>
+
+<style>
+.mb{ --blue:#0086ff; --ink:#1d2b36; --mute:#6b7885; --line:#e3e8ee; font-family:inherit; }
+.mb-tiles{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:0 0 18px; }
+.mb-t{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+.mb-t .k{ display:block; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); font-weight:700; }
+.mb-t b{ font-size:1.8rem; color:var(--ink); }
+.mb-chips{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+.mb-chip{ border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:7px 14px; font-weight:700; font-size:.9rem; cursor:pointer; }
+.mb-chip.on{ background:var(--blue); border-color:var(--blue); color:#fff; }
+.mb-row{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin:0 0 12px; display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.mb-row .t{ font-weight:800; font-size:1.08rem; color:var(--ink); margin:0 0 6px; }
+.mb-meta{ display:flex; flex-wrap:wrap; gap:6px 14px; color:var(--mute); font-size:.9rem; align-items:center; }
+.mb-meta .br{ background:#f1f4f7; border-radius:999px; padding:2px 10px; font-weight:700; color:var(--ink); }
+.mb-right{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.mb-pill{ border-radius:999px; padding:4px 12px; font-size:.82rem; font-weight:800; background:#f1f4f7; color:var(--ink); }
+.mb-pill.pend{ background:#fff3df; color:#a35f00; } .mb-pill.prog{ background:#e6f1ff; color:#0a5bb5; } .mb-pill.late{ background:#fde8f1; color:#a3004f; }
+.mb-btn{ border-radius:999px; padding:8px 16px; font-weight:800; font-size:.9rem; text-decoration:none; border:1.5px solid var(--blue); color:var(--blue); background:#fff; cursor:pointer; }
+.mb-btn.fill{ background:var(--blue); color:#fff; }
+.mb-btn:hover{ filter:brightness(.95); }
+.mb-note{ flex-basis:100%; color:var(--mute); font-size:.85rem; margin:0; }
+.mb-test{ font-size:.7rem; font-weight:800; letter-spacing:.06em; background:#eef0f3; color:#5b6670; border-radius:6px; padding:2px 7px; }
+.mb-empty,.mb-load{ padding:28px; text-align:center; color:var(--mute); background:#fff; border:1px dashed var(--line); border-radius:14px; }
+</style>
+</head>
+<body>
+  <nav class="nav hubchrome">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="Quantum Creative Hub" style="display:flex;align-items:center;gap:12px;">
+        <img src="assets/logos/quantum_logo_master_blue.svg" alt="Quantum" />
+        <span style="color:var(--chrome-dark-40);">|</span>
+        <span style="font-weight:600;color:var(--muted);font-size:0.95rem;">Creative Hub</span>
+      </a>
+      <div class="nav-links" id="nav-links">
+        <a href="index.html">Home</a>
+        <a href="jobs.html">Jobs</a>
+        <a href="data.html">Data</a>
+        <a href="resources.html">Resources</a>
+        <a href="showcase.html">Showcase</a>
+        <a class="nav-cta nav-cta-blue" href="https://solis.bynder.com/" target="_blank" rel="noopener">Solis ↗</a>
+        <a class="nav-cta" href="https://docs.google.com/forms/d/e/1FAIpQLScUKFEaGsRDUsAIvRTebVR2CSDq1slB9nup9yxOrakS-XNvlQ/viewform" target="_blank" rel="noopener">Brief in work ↗</a>
+      </div>
+      <button class="nav-burger" id="nav-burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+
+    <main class="banded">
+    <div class="band band-grey"><div class="wrap">
+      <section class="hero compact hubchrome">
+        <div class="eyebrow"><span class="dot"></span> My briefs</div>
+        <h1>Everything you have briefed in.</h1>
+        <div class="bf-herointro"><p class="lead">Follow your briefs, and change one while it is still waiting for a designer. Once a designer picks it up, message them with any changes.</p></div>
+        <div class="hero-cta"><a href="briefing-form.html">New brief <span>&rarr;</span></a></div>
+      </section>
+    </div></div>
+    <div class="band"><div class="wrap">
+      <div class="mb" id="mb">
+        <div class="mb-load" id="mbLoad">Loading your briefs…</div>
+        <div id="mbBody" hidden>
+          <div class="mb-tiles" id="mbTiles"></div>
+          <div class="mb-chips" id="mbChips"></div>
+          <div id="mbList"></div>
+        </div>
+      </div>
+    </div></div>
+  </main>
+
+  <footer class="hubchrome">
+    <div class="wrap footer-grid">
+      <div class="foot-brand">
+        <img class="foot-logo" src="assets/logos/quantum_logo_white.svg" alt="Quantum" />
+        <p class="foot-tag">The creative team's hub — brief in work, follow jobs, and see how the studio is performing.</p>
+        <a class="foot-corp" href="https://www.quantum.media/" target="_blank" rel="noopener">quantum.media ↗</a>
+      </div>
+      <nav class="foot-nav" aria-label="Footer">
+        <div class="foot-col-title">Explore</div>
+        <a href="index.html">Home</a>
+        <a href="jobs.html">Jobs</a>
+        <a href="data.html">Data</a>
+        <a href="resources.html">Resources</a>
+        <a href="showcase.html">Showcase</a>
+      </nav>
+      <div class="foot-actions">
+        <div class="foot-col-title">Get in touch</div>
+        <a class="foot-fb" href="https://slack.com/app_redirect?channel=U08KV5Q7B6W" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>Send feedback</a>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLScUKFEaGsRDUsAIvRTebVR2CSDq1slB9nup9yxOrakS-XNvlQ/viewform" target="_blank" rel="noopener">Brief in work ↗</a>
+      </div>
+    </div>
+    <div class="wrap footer-bar">
+      <span>Quantum Creative Hub</span>
+      <span>Internal use only · V2.01</span>
+    </div>
+  </footer>
+
+  <script>
+    const FORM_API = 'https://script.google.com/macros/s/AKfycbyXuOd60WEkfjJH-fg7LxHV0hYiaWlP_vmTAOgTffYGLd_p1dGrlXU7gf3ECOlJvegAGA/exec';
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const dayFmt = iso => { const p = String(iso || '').split('-'); return p.length === 3 ? (+p[2]) + ' ' + MON[+p[1] - 1] + (p[0] !== String(new Date().getFullYear()) ? ' ' + p[0] : '') : ''; };
+    const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    let BRIEFS = [], FILTER = 'all';
+    async function gate() { try { const r = await fetch('/whoami', { cache: 'no-store' }); const d = await r.json(); return d && d.token ? d.token : ''; } catch (e) { return ''; } }
+    const kind = b => b.status === 'Pending' ? 'pend' : b.status === 'In progress' ? 'prog' : 'other';
+    function draw() {
+      const n = f => BRIEFS.filter(b => f === 'all' || kind(b) === f).length;
+      document.getElementById('mbTiles').innerHTML =
+        `<div class="mb-t"><span class="k">Pending</span><b>${n('pend')}</b></div><div class="mb-t"><span class="k">In progress</span><b>${n('prog')}</b></div><div class="mb-t"><span class="k">All briefs</span><b>${n('all')}</b></div>`;
+      document.getElementById('mbChips').innerHTML = [['all', 'All'], ['pend', 'Pending'], ['prog', 'In progress'], ['other', 'Closed']]
+        .map(([k, l]) => `<button type="button" class="mb-chip${FILTER === k ? ' on' : ''}" data-f="${k}">${l} ${n(k)}</button>`).join('');
+      const list = BRIEFS.filter(b => FILTER === 'all' || kind(b) === FILTER);
+      document.getElementById('mbList').innerHTML = list.length ? list.map(b => {
+        const late = b.goLive && b.goLive < todayISO() && b.status !== 'Closed';
+        const pill = b.status === 'Pending' ? '<span class="mb-pill pend">Pending</span>' : b.status === 'In progress' ? `<span class="mb-pill prog">Assigned to ${esc(b.who || 'a designer')}</span>` : `<span class="mb-pill">${esc(b.status)}</span>`;
+        const edit = b.editable ? `<a class="mb-btn fill" href="briefing-form.html?edit=${encodeURIComponent(b.job)}">Edit brief</a>` : '';
+        const card = b.cardUrl ? `<a class="mb-btn" href="${esc(b.cardUrl)}" target="_blank" rel="noopener">View card &#8599;</a>` : '';
+        const chat = b.status === 'In progress' ? (b.chatUrl ? `<a class="mb-btn fill" href="${esc(b.chatUrl)}" target="_blank" rel="noopener">Chat to ${esc(b.who)}</a>` : '') : '';
+        const again = b.again ? `<a class="mb-btn" href="briefing-form.html?again=${encodeURIComponent(b.job)}" title="Start a new brief from this one">Brief again</a>` : '';
+        const note = b.status === 'Pending' && !b.editable ? 'Sent before editing was available, so it cannot be reopened. Message us with any change.'
+          : b.status === 'In progress' ? `This is assigned to ${esc(b.who || 'a designer')}, so it is locked. Chat to them if you need to discuss or change anything.` : '';
+        return `<div class="mb-row"><div><div class="t">${esc(b.title || 'Untitled brief')} ${b.test ? '<span class="mb-test">TEST</span>' : ''}</div>` +
+          `<div class="mb-meta">${b.brands ? `<span class="br">${esc(b.brands.split(/,\s*/).map(x => x.split(' ')[0]).slice(0, 2).join(', '))}${b.brands.split(/,\s*/).length > 2 ? ' +' + (b.brands.split(/,\s*/).length - 2) : ''}</span>` : ''}` +
+          `<span>${esc(b.formats)}</span>${b.goLive ? `<span>${late ? 'Was due' : 'Go live'} ${esc(dayFmt(b.goLive))}</span>` : ''}${b.time ? `<span>~${esc(b.time)}</span>` : ''}<span>${esc(b.job)}</span></div></div>` +
+          `<div class="mb-right">${pill}${edit}${chat}${again}${card}</div>${note ? `<p class="mb-note">${esc(note)}</p>` : ''}</div>`;
+      }).join('') : '<div class="mb-empty">Nothing here yet.</div>';
+    }
+    document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('.mb-chip'); if (c) { FILTER = c.dataset.f; draw(); } });
+    (async function () {
+      const load = document.getElementById('mbLoad');
+      const token = await gate();
+      if (!token) { load.textContent = 'Sign in through the Creative Hub to see your briefs.'; return; }
+      try {
+        const r = await fetch(FORM_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'myBriefs', token }) }).then(x => x.json());
+        if (!r || !r.ok) { load.textContent = (r && r.error) || 'Could not load your briefs. Try again shortly.'; return; }
+        BRIEFS = r.briefs || []; load.hidden = true; document.getElementById('mbBody').hidden = false; draw();
+      } catch (e) { load.textContent = 'Could not reach the server. Try again shortly.'; }
+    })();
+  </script>
+</body>
+</html>

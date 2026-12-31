@@ -1503,7 +1503,9 @@ window.initBriefingForm = function (CFG, ROOT) {
           var wrapEl = db.closest('.vwrap'), hostEl = db.closest('.acc') || document, keep = wrapEl ? holdPos(wrapEl, function () { return hostEl.querySelectorAll('.vwrap')[i]; }) : null;
           st.vcol[i] = true; renderDetails(); paint(); if (keep) keep();
         };
-        dn.appendChild(db); dn.appendChild(dm); det.appendChild(dn); st.ui.done[i] = dn;
+        var dh = document.createElement('span'); dh.className = 'vdone-hint'; dh.textContent = 'Finished with this ' + IT.toLowerCase() + '? Press Complete to save it.';
+        db.textContent = '\u2713 ' + db.textContent;
+        dn.appendChild(dh); dn.appendChild(db); dn.appendChild(dm); det.appendChild(dn); st.ui.done[i] = dn;
       })(i);
       // Group each version into a wrapper: a summary row (finished) or the full questions (open).
       var wraps = [], wcur = null, wbody = null, wn = -1;
@@ -2116,6 +2118,19 @@ window.initBriefingForm = function (CFG, ROOT) {
     };
     row.appendChild(thumbs); row.appendChild(pick); row.appendChild(nm); row.appendChild(inp); host.appendChild(row); show();
   })();
+  // A copy of the form as it stands, kept with the job so the brief can be opened again for editing. Pictures are left out
+  // (they are already on the Trello card); everything typed or chosen is kept.
+  function editSnapshot() {
+    var skip = { ui: 1, els: 1, card: 1, linkEl: 1, data: 1, preview: 1 };
+    var st = JSON.stringify(state, function (k, v) {
+      if (skip[k]) return undefined;
+      if (k === 'vi' && Array.isArray(v)) return v.map(function () { return []; });
+      if (k === 'image') return null;
+      if (k === 'extraImages') return [];
+      return v;
+    });
+    return JSON.stringify({ t: Date.now(), email: CFG.email, cur: 1, maxReached: 6, state: st, fields: qbFields() });
+  }
   function payload() {
     var g = function (id) { return $(id).value; };
     return {
@@ -2130,7 +2145,8 @@ window.initBriefingForm = function (CFG, ROOT) {
       resources: state.formats.indexOf('Resources') === -1 ? {} : (function () { var o = {}; Object.keys(state.resources).forEach(function (id) { var x = state.resources[id]; o[id] = { pages: x.p, media: x.media, link: x.link }; }); return o; })(),
       persona: { needed: state.personaNeed === 'Yes', news: personaNewActive() ? state.newPersonas.map(function (n) { return { title: n.title, brand: n.brand, region: n.region, motivator: n.motivator, painPoints: n.painPoints, outcome: n.outcome, failedAlt: n.failedAlt, lifeStage: n.lifeStage }; }) : [], source: 'Persona Library', ids: state.personaNeed === 'Yes' ? state.personas : [] },
       requirementOther: g('requirementOther'), brief: g('brief'), links: g('links'), extraImages: (state.extraImages || []).map(function (im) { return { name: im.name, type: im.type, data: im.data }; }),
-      weave: (function () { try { return window.weaveText ? weaveText() : ''; } catch (e) { return ''; } })()
+      weave: (function () { try { return window.weaveText ? weaveText() : ''; } catch (e) { return ''; } })(),
+      snapshot: (function () { try { return editSnapshot(); } catch (e) { return ''; } })()
     };
   }
 
@@ -2170,7 +2186,13 @@ window.initBriefingForm = function (CFG, ROOT) {
     function okH(res) {
       $('send').disabled = false; $('status').textContent = ''; sendingOverlay(false);
       if (!res || !res.ok) { showErrors((res && res.errors) || ['Something went wrong.']); return; }
-      if (window.qbClear) qbClear();
+      if (window.qbClear && !CFG.edit && !CFG.again) qbClear();
+      if (res.updated) {
+        var dl = document.querySelector('#doneView .label'); if (dl) dl.textContent = 'Brief updated';
+        var dp = document.querySelector('#doneView p'); if (dp) dp.textContent = 'Your changes are on the Trello card' + (res.changed && res.changed.length ? ' (' + res.changed.join(', ') + ')' : '') + ' and the assigners have been told.';
+        var da = $('another'); if (da) da.hidden = true;
+        var sa = $('seeAll'); if (sa) { sa.textContent = 'Back to my briefs'; sa.setAttribute('href', 'briefs.html'); }
+      }
       $('jobNo').textContent = res.jobNo;
       $('warns').textContent = (res.warnings || []).join(' ');
       $('formView').hidden = true; $('doneView').hidden = false; bfTop();
@@ -2181,7 +2203,8 @@ window.initBriefingForm = function (CFG, ROOT) {
     }
     // Opened as a plain file (the shared mock-up) there is no server, so show the done screen with a sample number.
     if (!run) { setTimeout(function () { okH({ ok: true, jobNo: 'JNT0001', warnings: ['Preview only: nothing was sent.'] }); }, 700); return; }
-    run('submitBrief', { payload: payload() }).then(okH, failH);
+    if (CFG.edit) run('updateBrief', { job: CFG.edit.job, payload: payload() }).then(okH, failH);
+    else run('submitBrief', { payload: payload() }).then(okH, failH);
   });
 
   Array.prototype.forEach.call(document.querySelectorAll('.fmt-head'), function (hd) {
@@ -2960,13 +2983,14 @@ window.initBriefingForm = function (CFG, ROOT) {
     if (o.type && o.data && !o.preview) o.preview = 'data:' + o.type + ';base64,' + o.data;
     Object.keys(o).forEach(function (k) { qbWithPreview(o[k]); });
   }
-  function qbRestore() {
-    var s = qbStore(), raw; if (!s) return false;
-    try { raw = s.getItem(QB_KEY); } catch (e) { return false; }
+  function qbRestore(fromEdit) {
+    var s = qbStore(), raw; if (!fromEdit && !s) return false;
+    if (fromEdit) raw = fromEdit; else { try { raw = s.getItem(QB_KEY); } catch (e) { return false; } }
     if (!raw) return false;
-    var rec; try { rec = JSON.parse(raw); } catch (e) { qbClear(); return false; }
-    if (!rec || rec.email !== CFG.email || Date.now() - rec.t > QB_TTL) { qbClear(); return false; }
-    var sv; try { sv = JSON.parse(rec.state); } catch (e) { qbClear(); return false; }
+    var rec; try { rec = JSON.parse(raw); } catch (e) { if (!fromEdit) qbClear(); return false; }
+    if (fromEdit) { rec.cur = 1; rec.maxReached = 6; }
+    else if (!rec || rec.email !== CFG.email || Date.now() - rec.t > QB_TTL) { qbClear(); return false; }
+    var sv; try { sv = JSON.parse(rec.state); } catch (e) { if (!fromEdit) qbClear(); return false; }
     qbRestoring = true;
     try {
       var stores = ['sections', 'motion', 'product', 'copy', 'resources'];
@@ -2987,7 +3011,7 @@ window.initBriefingForm = function (CFG, ROOT) {
       layout(); renderReceipt(); try { syncPriority(); syncExistingNote(); renderPredict(); } catch (e) {}
       maxReached = Math.max(1, rec.maxReached || 1);
       goTo(Math.max(1, Math.min(6, rec.cur || 1)), 'fwd', true); updateProgress();
-    } catch (e) { qbRestoring = false; qbClear(); window.location.reload(); return false; }
+    } catch (e) { qbRestoring = false; if (fromEdit) return false; qbClear(); window.location.reload(); return false; }
     qbRestoring = false;
     return true;
   }
@@ -3014,9 +3038,26 @@ window.initBriefingForm = function (CFG, ROOT) {
     // Runs after the form has been built and the team chips shown.
     setTimeout(function () {
       var restored = false;
-      try { restored = qbRestore(); } catch (e) { restored = false; }
-      note.hidden = !restored;
-      qbOn = true;
+      var SRC = CFG.edit || CFG.again;
+      try { restored = SRC ? qbRestore(SRC.snapshot) : qbRestore(); } catch (e) { restored = false; }
+      if (CFG.again) {
+        // A new job based on an old one: keep the answers, but ask for a fresh go live date.
+        state.tightUrgent = '';
+        var dl0 = $('deadline'); if (dl0) { dl0.value = ''; dl0.dispatchEvent(new Event('input', { bubbles: true })); }
+        note.innerHTML = '<b>Briefing again from ' + CFG.again.job + '.</b> <span></span>';
+        note.querySelector('span').textContent = restored
+          ? 'Change what you need and choose a new go live date. Sending creates a new job and leaves the original as it was. Reference images are not copied, so add them again if needed.'
+          : 'We could not copy this brief. Go back to My briefs and try again.';
+      }
+      if (CFG.edit) {
+        note.innerHTML = '<b>Editing ' + CFG.edit.job + '.</b> <span></span>';
+        note.querySelector('span').textContent = restored
+          ? 'Change what you need, then press Send. It updates the same Trello card. Reference images you added before are still on the card.'
+          : 'We could not reopen this brief. Go back to My briefs and try again.';
+      }
+      note.hidden = !restored && !SRC;
+      qbOn = !SRC;
+      if (CFG.edit) { var sb = $('send'); if (sb) sb.textContent = 'Save changes'; }
       ['input', 'change', 'click'].forEach(function (ev) { document.addEventListener(ev, qbQueue, true); });
       window.addEventListener('pagehide', qbSave);
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') qbSave(); });

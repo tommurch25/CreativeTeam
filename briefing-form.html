@@ -40,7 +40,7 @@
         <div class="eyebrow"><span class="dot"></span> Briefing form</div>
         <h1>Tell us what you need.</h1>
         <div class="bf-herointro" id="heroIntro"></div>
-        <div class="hero-cta"><a href="jobs.html">View my current briefs <span>&rarr;</span></a></div>
+        <div class="hero-cta"><a href="briefs.html">View my current briefs <span>&rarr;</span></a></div>
       </section>
     </div></div>
     <div class="band"><div class="wrap">
@@ -261,7 +261,7 @@
     <div class="jobno" id="jobNo" hidden></div>
     <p style="color:var(--ink-2)">We have it. The assigners are choosing a creative and you get the delivery date as soon as they do.</p>
     <div id="warns" class="hint"></div>
-    <div class="actions" style="justify-content:center"><a class="btn btn-primary" id="seeAll" href="jobs.html">See all briefs</a><button class="btn btn-ghost" id="another" type="button">Send another</button></div>
+    <div class="actions" style="justify-content:center"><a class="btn btn-primary" id="seeAll" href="briefs.html">See my briefs</a><button class="btn btn-ghost" id="another" type="button">Send another</button></div>
   </div>
 </div>
 
@@ -334,6 +334,14 @@
         const r = await BF_API('config');
         if (!r || !r.ok) { document.getElementById('bfLoading').textContent = (r && r.error) || 'The briefing form is unavailable right now. Please try again shortly.'; return; }
         cfg = r.cfg;
+        // Opened from My briefs with ?edit=JN1234: fetch the saved form so it can be changed and sent again.
+        // ?edit=JN1234 changes that brief. ?again=JN1234 starts a new job from it.
+        const qp = new URLSearchParams(location.search), ej = (qp.get('edit') || '').toUpperCase(), ag = (qp.get('again') || '').toUpperCase();
+        if (ej || ag) {
+          const g = await BF_API('getBrief', { job: ej || ag, mode: ag && !ej ? 'again' : '' });
+          if (!g || !g.ok) { document.getElementById('bfLoading').innerHTML = (g && g.error ? g.error.replace(/</g, '&lt;') : 'We could not open that brief.') + ' <a href="briefs.html">Back to my briefs</a>'; return; }
+          if (ej) cfg.edit = { job: g.job, snapshot: g.snapshot, title: g.title }; else cfg.again = { job: g.job, snapshot: g.snapshot, title: g.title };
+        }
       } else {
         try { const rs = await fetch('assets/briefing-form-sample.json'); if (!rs.ok) throw new Error(rs.status); cfg = await rs.json(); }
         catch (e) { document.getElementById('bfLoading').textContent = 'Could not load assets/briefing-form-sample.json (' + e.message + '). Check the file is uploaded next to the other briefing files.'; return; }   // sample data, nothing is sent
